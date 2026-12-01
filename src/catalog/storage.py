@@ -1,7 +1,14 @@
 import json
-from .errors import UnsupportedVersionError, DamagedFileError, DuplicateIDError, InvalidEntityError
-from .models import AircraftPart
+
 from .catalog import Catalog
+from .errors import (
+    DamagedFileError,
+    DuplicateIDError,
+    InvalidEntityError,
+    UnsupportedVersionError,
+)
+from .models import AircraftPart
+
 
 def save_catalog(catalog, file_path) -> None:
     """СОХРАНЕНИЕ В JSON"""
@@ -19,7 +26,7 @@ def save_catalog(catalog, file_path) -> None:
         )
     data = {
         "format_version": 1,
-        "items":items
+        "items": items
     }
     with open(file_path, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=4)
@@ -28,11 +35,11 @@ def save_catalog(catalog, file_path) -> None:
 def load_catalog(file_path) -> Catalog:
     """ЗАГРУЗКА ДАННЫХ ИЗ JSON"""
     try:
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(file_path, encoding="utf-8") as file:
             try:
                 data = json.load(file)
-            except json.JSONDecodeError:
-                raise DamagedFileError("Ошибка JSON файла")
+            except json.JSONDecodeError as error:
+                raise DamagedFileError("Ошибка JSON файла") from error
             if not isinstance(data, dict):
                 raise DamagedFileError("Корень JSON должен быть словарем")
             version = data.get("format_version")
@@ -44,9 +51,9 @@ def load_catalog(file_path) -> Catalog:
             elif version != 1:
                 raise UnsupportedVersionError("Поддерживаемая версия только 1")
             catalog = Catalog()
-            #СОЗДАЮ ПУСТОЙ КАТАЛОГ, ЧТОБЫ ПРИ ПОВРЕЖДЕННЫЙ НЕ МЕНЯЛ СТАРЫЙ
+            # СОЗДАЮ ПУСТОЙ КАТАЛОГ, ЧТОБЫ ПРИ ПОВРЕЖДЕННЫЙ НЕ МЕНЯЛ СТАРЫЙ
             for item_data in items:
-                #ИДЕМ ПО СПИСКУ И ДОБАВЛЯЕМ В КАТАЛОГ
+                # ИДЕМ ПО СПИСКУ И ДОБАВЛЯЕМ В КАТАЛОГ
                 part = AircraftPart(
                     name=item_data["name"],
                     item_id=item_data["item_id"],
@@ -57,11 +64,11 @@ def load_catalog(file_path) -> Catalog:
                 )
                 catalog.add(part)
             return catalog
-    except FileNotFoundError:
-        raise DamagedFileError("Неверный путь к файлу")
-    except ( KeyError, TypeError) as error:
+    except FileNotFoundError as error:
+        raise DamagedFileError("Неверный путь к файлу") from error
+    except (KeyError, TypeError) as error:
         raise DamagedFileError("Файл содержит некорректные данные") from error
-    except DuplicateIDError:
-        raise DamagedFileError("ID не может повторяться")
-    except InvalidEntityError:
-        raise DamagedFileError("Можно добавлять только объекты Aircraft")
+    except DuplicateIDError as error:
+        raise DamagedFileError("ID не может повторяться") from error
+    except InvalidEntityError as error:
+        raise DamagedFileError("Можно добавлять только объекты Aircraft") from error

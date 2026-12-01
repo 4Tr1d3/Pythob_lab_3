@@ -1,5 +1,8 @@
 from dataclasses import dataclass
+
 from .errors import InvalidEntityError
+
+
 # СОЗДАЕМ КЛАСС С ХАРАКТЕРИСТИКАМИ
 @dataclass
 class AircraftPart:
@@ -33,7 +36,7 @@ class AircraftPart:
             raise InvalidEntityError("Год должен быть положительным")
         elif isinstance(self.weight, bool) or not isinstance(self.weight, (float, int)):
             raise InvalidEntityError("Масса должна быть числом")
-        elif self.weight <= 0:
+        elif not 0 < self.weight < float("inf"):
             raise InvalidEntityError("Масса должна быть положительной")
         elif not isinstance(self.material, str):
             raise InvalidEntityError("Материал должен быть строкой")
